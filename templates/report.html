@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{ monitor.name if monitor else 'Monitor Not Found' }} — SLA &amp; Performance Report</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">PW</div>
+      <div>
+        <h1>{{ monitor.name if monitor else 'Not Found' }} — Performance Report</h1>
+        <p>{{ monitor.url if monitor else '' }}</p>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      {% if monitor %}
+      <a class="btn" href="?hours=1">1h</a>
+      <a class="btn" href="?hours=24">24h</a>
+      <a class="btn" href="?hours=168">7d</a>
+      <a class="btn" href="/api/monitors/{{ monitor.id }}/export">Export CSV</a>
+      {% endif %}
+      <a class="btn btn-primary" href="/">Back to Dashboard</a>
+    </div>
+  </header>
+
+  <main class="container">
+    {% if not monitor %}
+      <div class="panel empty-state">
+        <h3>Monitor not found</h3>
+        <p>The requested monitor does not exist or has been deleted.</p>
+        <a class="btn btn-primary" href="/">Return to Dashboard</a>
+      </div>
+    {% else %}
+      <section class="metrics-grid">
+        <div class="metric-box">
+          <div class="label">Uptime ({{ hours }}h)</div>
+          <div class="val text-up">{{ metrics.uptime_pct ~ '%' if metrics.uptime_pct is not none else '--' }}</div>
+        </div>
+        <div class="metric-box">
+          <div class="label">Apdex Score</div>
+          <div class="val">{{ metrics.apdex_score if metrics.apdex_score is not none else '--' }}</div>
+        </div>
+        <div class="metric-box">
+          <div class="label">Avg Latency</div>
+          <div class="val">{{ metrics.avg_ms ~ ' ms' if metrics.avg_ms is not none else '--' }}</div>
+        </div>
+        <div class="metric-box">
+          <div class="label">P95 Latency</div>
+          <div class="val">{{ metrics.p95_ms ~ ' ms' if metrics.p95_ms is not none else '--' }}</div>
+        </div>
+        <div class="metric-box">
+          <div class="label">P99 Latency</div>
+          <div class="val">{{ metrics.p99_ms ~ ' ms' if metrics.p99_ms is not none else '--' }}</div>
+        </div>
+        <div class="metric-box">
+          <div class="label">MTTR</div>
+          <div class="val">{{ metrics.mttr_seconds ~ 's' if metrics.mttr_seconds is not none else '--' }}</div>
+        </div>
+        <div class="metric-box">
+          <div class="label">Total Checks</div>
+          <div class="val">{{ metrics.total_checks }}</div>
+        </div>
+        <div class="metric-box">
+          <div class="label">SSL Days Left</div>
+          <div class="val">{{ monitor.ssl_days_remaining if monitor.ssl_days_remaining is not none else 'N/A' }}</div>
+        </div>
+      </section>
+
+      <div class="chart-box">
+        <div class="chart-header"><span>Response Time, TTFB &amp; DNS Trend</span></div>
+        <div id="plotlyLatency"></div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;margin-bottom:20px;">
+        <div class="chart-box">
+          <div class="chart-header"><span>Status Distribution</span></div>
+          <div id="plotlyStatus"></div>
+        </div>
+        <div class="chart-box">
+          <div class="chart-header"><span>Latency Histogram</span></div>
+          <div id="plotlyHistogram"></div>
+        </div>
+      </div>
+
+      <section class="panel">
+        <div style="padding:14px 16px;border-bottom:1px solid var(--border);font-weight:700;">
+          Incident History
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Severity</th>
+                <th>Status</th>
+                <th>Cause</th>
+                <th>Started</th>
+                <th>Resolved</th>
+                <th>Duration</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% if incidents %}
+                {% for inc in incidents %}
+                <tr>
+                  <td>{{ inc.severity }}</td>
+                  <td>{{ inc.status }}</td>
+                  <td>{{ inc.cause }}</td>
+                  <td>{{ inc.started_at }}</td>
+                  <td>{{ inc.resolved_at or 'Ongoing' }}</td>
+                  <td>{{ (inc.duration_seconds|string + 's') if inc.duration_seconds is not none else '--' }}</td>
+                </tr>
+                {% endfor %}
+              {% else %}
+                <tr><td colspan="6" style="color:var(--text-muted);">No incidents recorded for this monitor.</td></tr>
+              {% endif %}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <script>
+        (function () {
+          if (typeof Plotly === "undefined") {
+            ["plotlyLatency", "plotlyStatus", "plotlyHistogram"].forEach(function (id) {
+              document.getElementById(id).innerHTML =
+                '<p style="color:var(--text-muted);padding:16px;">Plotly CDN unavailable offline. Use the main dashboard SVG charts or Export CSV.</p>';
+            });
+            return;
+          }
+          const latencySpec = {{ latency_chart_json|safe }};
+          const statusSpec = {{ status_chart_json|safe }};
+          const histSpec = {{ histogram_chart_json|safe }};
+          Plotly.newPlot("plotlyLatency", latencySpec.data, latencySpec.layout, { responsive: true });
+          Plotly.newPlot("plotlyStatus", statusSpec.data, statusSpec.layout, { responsive: true });
+          Plotly.newPlot("plotlyHistogram", histSpec.data, histSpec.layout, { responsive: true });
+        })();
+      </script>
+    {% endif %}
+  </main>
+</body>
+</html>

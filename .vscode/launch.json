@@ -1,0 +1,27 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Run PulseWatch (Uptime Monitor)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/app.py",
+      "console": "integratedTerminal",
+      "python": "${workspaceFolder}\\venv\\Scripts\\python.exe",
+      "env": {
+        "MONITOR_HOST": "127.0.0.1",
+        "MONITOR_PORT": "5000",
+        "MONITOR_DEBUG": "false"
+      }
+    },
+    {
+      "name": "Run Unit Tests",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "unittest",
+      "args": ["discover", "-s", "tests", "-v"],
+      "console": "integratedTerminal",
+      "python": "${workspaceFolder}\\venv\\Scripts\\python.exe"
+    }
+  ]
+}
