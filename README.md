@@ -1,23 +1,49 @@
-# NetBeacon — Explainable Website Health & Speed Observatory
+# PulseWatch — Website Uptime & Performance Monitor
 
-A full-stack **Website Uptime, 4-Stage Speed Waterfall, SSL & SLA Observatory** built with **Python, Flask, SQLite, Pandas, NumPy, and Plotly**, designed to be both visually distinctive and effortless to explain.
+A full-stack **Website Uptime, Latency, SSL & SLA Monitoring** application built with **Python, Flask, SQLite, Pandas, NumPy, and Plotly**, designed to run directly in VS Code.
 
-## What Makes NetBeacon Unique (Easy 30-Second Pitch)
+## Features
 
-1. **0–100 Fleet Health Score + Plain-English Diagnosis**: Combines 24-hour availability, response speed vs. threshold, and SSL expiry into a single 0–100 score with a clear human-readable verdict (e.g., *Fast & Healthy*, *Slow Server (TTFB)*, *Outage Detected*, *SSL Expiring Soon*).
-2. **4-Stage Request Journey Waterfall**: Splits every probe into **DNS Lookup → TCP Connect → TLS Handshake → Server Processing**, shown both per website card and in a **Side-by-Side Speed Comparison** widget so you immediately see *where* slowdowns happen.
-3. **Bento Observatory Cards + 1-Click Demo Pack**: Clean studio card layout (with Dark/Light mode toggle), 24-check heartbeat strips, deep-dive SVG history chart, and a 1-click **Load 3 Demo Sites** button for instant demos.
-4. **Automatic Incident & Alert Lifecycle**: Opens incidents on outages/slowdowns, calculates downtime & MTTR upon recovery, logs alerts locally, and optionally posts JSON payloads to a webhook.
-5. **Interactive SLA Reports & CSV Export**: Powered by `pandas`, `numpy`, and `plotly` for P50/P95/P99 percentiles, Apdex user-satisfaction score, interactive charts (`/monitors/<id>/report`), and CSV exports.
+- **Real-Time HTTP/HTTPS Monitoring**: Configurable method (`GET`, `HEAD`, `POST`), check interval, request timeout, expected status code, and response body keyword verification.
+- **Network Timing Breakdown**: Measures **DNS resolution**, **TCP connect**, **TLS handshake**, **TTFB (Time To First Byte)**, and **Total Response Time (ms)** on every probe.
+- **SSL Certificate Monitoring**: Inspects HTTPS peer certificates for issuer details, expiration timestamp, and days remaining with automatic expiration warning alerts.
+- **Background Scheduler**: Concurrent `ThreadPoolExecutor` worker pool that automatically checks active monitors on schedule without blocking the web UI.
+- **Incident & Alert Lifecycle**: Automatically opens incidents on `down`/`degraded` transitions, calculates downtime & MTTR upon recovery, logs alerts locally, and optionally sends JSON payloads to a configured webhook URL.
+- **Analytics & Reports**: Uses `pandas`, `numpy`, and `plotly` to compute Uptime %, P50/P95/P99 latency percentiles, Apdex score, interactive Plotly charts (`/monitors/<id>/report`), and CSV exports (`/api/monitors/<id>/export`).
+- **Modern Dashboard UI**: Dark/light theme toggle, 30-check heartbeat bars, live search/status filter, native SVG latency chart, and auto-refresh.
+
+## Project Structure
+
+```text
+Website-Uptime-and-Performance-Monitor/
+├── app.py                  # Flask application factory, routes & REST API
+├── config.py               # Environment-driven configuration
+├── database.py             # Thread-safe SQLite persistence (WAL mode)
+├── monitor_engine.py       # HTTP/DNS/TCP/TLS probe engine, scheduler & alerts
+├── analytics.py            # Pandas/NumPy SLA metrics, Plotly charts & CSV export
+├── requirements.txt        # Python dependencies
+├── templates/
+│   ├── index.html          # Main NOC dashboard
+│   └── report.html         # Detailed Plotly SLA & latency report
+├── static/
+│   ├── css/style.css       # Dashboard styles (dark & light themes)
+│   └── js/app.js           # Interactive UI & SVG latency chart
+├── tests/
+│   └── test_monitor.py     # End-to-end API, probe, incident & analytics tests
+└── .vscode/
+    ├── launch.json         # VS Code run/debug configurations
+    └── settings.json       # Workspace Python interpreter & test settings
+```
 
 ## Quick Start in VS Code
 
-1. Open `Website-Uptime-and-Performance-Monitor` in **VS Code**.
-2. Press **F5** (uses `Run NetBeacon (Uptime Observatory)` in `.vscode/launch.json`), or run in terminal:
+1. Open the folder `Website-Uptime-and-Performance-Monitor` in **VS Code**.
+2. Open a terminal in VS Code (`Ctrl + ~`) and run the app using the existing `venv`:
    ```powershell
    .\venv\Scripts\python.exe app.py
    ```
-3. Open **http://127.0.0.1:5000** in your browser.
+   *(Or press **F5** using the included `.vscode/launch.json` configuration.)*
+3. Open your browser to **http://127.0.0.1:5000**.
 
 ## Running Tests
 

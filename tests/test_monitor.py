@@ -64,7 +64,7 @@ class MonitorAppTestCase(unittest.TestCase):
 
         page = self.client.get("/")
         self.assertEqual(page.status_code, 200)
-        self.assertIn(b"NetBeacon", page.data)
+        self.assertIn(b"PulseWatch", page.data)
 
     def test_validation_rejects_bad_monitor_payload(self):
         res = self.client.post(
@@ -128,19 +128,11 @@ class MonitorAppTestCase(unittest.TestCase):
         self.assertEqual(detail["metrics"]["uptime_pct"], 75.0)
         self.assertEqual(detail["incidents"][0]["status"], "resolved")
         self.assertGreaterEqual(len(detail["alerts"]), 2)
-        self.assertIsNotNone(detail["health"]["health_score"])
-        self.assertEqual(detail["health"]["verdict_tag"], "Fast & Healthy")
-        self.assertIn("server_ms", detail["health"]["waterfall"])
-
-        overview = self.client.get("/api/overview").get_json()
-        self.assertIn("global_health_score", overview["overview"])
-        self.assertIn("plain_summary", overview["overview"])
-        self.assertEqual(overview["monitors"][0]["verdict_tag"], "Fast & Healthy")
 
         # 5. Report page & CSV export
         report_res = self.client.get(f"/monitors/{mon_id}/report")
         self.assertEqual(report_res.status_code, 200)
-        self.assertIn(b"SLA Report", report_res.data)
+        self.assertIn(b"Performance Report", report_res.data)
 
         csv_res = self.client.get(f"/api/monitors/{mon_id}/export")
         self.assertEqual(csv_res.status_code, 200)

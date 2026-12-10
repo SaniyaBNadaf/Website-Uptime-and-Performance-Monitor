@@ -1,4 +1,4 @@
-name: NetBeacon CI
+name: PulseWatch CI
 
 on:
   push:
