@@ -7,6 +7,7 @@ from flask import Flask, Response, jsonify, render_template, request
 from analytics import (
     build_plotly_report_charts,
     compute_global_overview,
+    compute_monitor_health_and_diagnosis,
     compute_monitor_metrics,
     export_checks_csv,
 )
@@ -136,14 +137,14 @@ def create_app(
         for m in monitors:
             bars = recent_map.get(m["id"], [])
             checks_24h = db.get_check_results(m["id"], limit=500, since_iso=since_24h)
-            if checks_24h:
-                avail = sum(1 for c in checks_24h if c["status"] in ("up", "degraded"))
-                uptime_24h = round((avail / len(checks_24h)) * 100.0, 2)
-            else:
-                uptime_24h = None
+            diag = compute_monitor_health_and_diagnosis(m, checks_24h)
             item = dict(m)
             item["recent_bars"] = bars
-            item["uptime_24h"] = uptime_24h
+            item["uptime_24h"] = diag["uptime_24h"]
+            item["health_score"] = diag["health_score"]
+            item["verdict_tag"] = diag["verdict_tag"]
+            item["diagnosis"] = diag["diagnosis"]
+            item["waterfall"] = diag["waterfall"]
             enriched.append(item)
 
         return jsonify({"overview": overview, "monitors": enriched})
@@ -185,16 +186,19 @@ def create_app(
         limit = max(10, min(limit, 2000))
 
         checks = db.get_check_results(monitor_id, limit=limit, since_iso=_since_iso(hours))
+        checks_24h = db.get_check_results(monitor_id, limit=500, since_iso=_since_iso(24))
         incidents = db.list_incidents(monitor_id=monitor_id, limit=50)
         alerts = db.list_alerts(monitor_id=monitor_id, limit=50)
         metrics = compute_monitor_metrics(
             checks, incidents, degraded_threshold_ms=monitor["degraded_threshold_ms"]
         )
+        diag = compute_monitor_health_and_diagnosis(monitor, checks_24h)
 
         return jsonify(
             {
                 "monitor": monitor,
                 "metrics": metrics,
+                "health": diag,
                 "checks": checks,
                 "incidents": incidents,
                 "alerts": alerts,

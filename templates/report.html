@@ -3,16 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>{{ monitor.name if monitor else 'Monitor Not Found' }} — SLA &amp; Performance Report</title>
+  <title>{{ monitor.name if monitor else 'Monitor Not Found' }} — NetBeacon SLA Report</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
   <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
 </head>
 <body>
   <header class="topbar">
     <div class="brand">
-      <div class="brand-icon">PW</div>
+      <div class="brand-icon">NB</div>
       <div>
-        <h1>{{ monitor.name if monitor else 'Not Found' }} — Performance Report</h1>
+        <h1>{{ monitor.name if monitor else 'Not Found' }} — Performance &amp; SLA Report</h1>
         <p>{{ monitor.url if monitor else '' }}</p>
       </div>
     </div>
@@ -23,7 +23,7 @@
       <a class="btn" href="?hours=168">7d</a>
       <a class="btn" href="/api/monitors/{{ monitor.id }}/export">Export CSV</a>
       {% endif %}
-      <a class="btn btn-primary" href="/">Back to Dashboard</a>
+      <a class="btn btn-primary" href="/">Back to Observatory</a>
     </div>
   </header>
 
@@ -32,7 +32,7 @@
       <div class="panel empty-state">
         <h3>Monitor not found</h3>
         <p>The requested monitor does not exist or has been deleted.</p>
-        <a class="btn btn-primary" href="/">Return to Dashboard</a>
+        <a class="btn btn-primary" href="/">Return to Observatory</a>
       </div>
     {% else %}
       <section class="metrics-grid">
@@ -115,7 +115,7 @@
                 </tr>
                 {% endfor %}
               {% else %}
-                <tr><td colspan="6" style="color:var(--text-muted);">No incidents recorded for this monitor.</td></tr>
+                <tr><td colspan="6" style="color:var(--text-muted);">No incidents recorded for this website.</td></tr>
               {% endif %}
             </tbody>
           </table>
@@ -124,6 +124,9 @@
 
       <script>
         (function () {
+          if (localStorage.getItem("nb_theme") === "dark") {
+            document.documentElement.setAttribute("data-theme", "dark");
+          }
           if (typeof Plotly === "undefined") {
             ["plotlyLatency", "plotlyStatus", "plotlyHistogram"].forEach(function (id) {
               document.getElementById(id).innerHTML =

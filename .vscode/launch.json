@@ -2,7 +2,7 @@
   "version": "0.2.0",
   "configurations": [
     {
-      "name": "Run PulseWatch (Uptime Monitor)",
+      "name": "Run NetBeacon (Uptime Observatory)",
       "type": "debugpy",
       "request": "launch",
       "program": "${workspaceFolder}/app.py",
