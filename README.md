@@ -1,16 +1,16 @@
 # PulseWatch — Website Uptime & Performance Monitor
 
-A full-stack **Website Uptime, Latency, SSL & SLA Monitoring** application built with **Python, Flask, SQLite, Pandas, NumPy, and Plotly**, designed to run directly in VS Code.
+A full-stack Website Uptime, Latency, SSL & SLA Monitoring application built with Python, Flask, SQLite, Pandas, NumPy, and Plotly, designed to run directly in VS Code.
 
 ## Features
 
-- **Real-Time HTTP/HTTPS Monitoring**: Configurable method (`GET`, `HEAD`, `POST`), check interval, request timeout, expected status code, and response body keyword verification.
-- **Network Timing Breakdown**: Measures **DNS resolution**, **TCP connect**, **TLS handshake**, **TTFB (Time To First Byte)**, and **Total Response Time (ms)** on every probe.
-- **SSL Certificate Monitoring**: Inspects HTTPS peer certificates for issuer details, expiration timestamp, and days remaining with automatic expiration warning alerts.
-- **Background Scheduler**: Concurrent `ThreadPoolExecutor` worker pool that automatically checks active monitors on schedule without blocking the web UI.
-- **Incident & Alert Lifecycle**: Automatically opens incidents on `down`/`degraded` transitions, calculates downtime & MTTR upon recovery, logs alerts locally, and optionally sends JSON payloads to a configured webhook URL.
-- **Analytics & Reports**: Uses `pandas`, `numpy`, and `plotly` to compute Uptime %, P50/P95/P99 latency percentiles, Apdex score, interactive Plotly charts (`/monitors/<id>/report`), and CSV exports (`/api/monitors/<id>/export`).
-- **Modern Dashboard UI**: Dark/light theme toggle, 30-check heartbeat bars, live search/status filter, native SVG latency chart, and auto-refresh.
+- Real-Time HTTP/HTTPS Monitoring: Configurable method (`GET`, `HEAD`, `POST`), check interval, request timeout, expected status code, and response body keyword verification.
+- Network Timing Breakdown: Measures DNS resolution, TCP connect, TLS handshake, TTFB (Time To First Byte), and Total Response Time (ms) on every probe.
+- SSL Certificate Monitoring: Inspects HTTPS peer certificates for issuer details, expiration timestamp, and days remaining with automatic expiration warning alerts.
+- Background Scheduler: Concurrent `ThreadPoolExecutor` worker pool that automatically checks active monitors on schedule without blocking the web UI.
+- Incident & Alert Lifecycle: Automatically opens incidents on `down`/`degraded` transitions, calculates downtime & MTTR upon recovery, logs alerts locally, and optionally sends JSON payloads to a configured webhook URL.
+- Analytics & Reports: Uses `pandas`, `numpy`, and `plotly` to compute Uptime %, P50/P95/P99 latency percentiles, Apdex score, interactive Plotly charts (`/monitors/<id>/report`), and CSV exports (`/api/monitors/<id>/export`).
+- Modern Dashboard UI**: Dark/light theme toggle, 30-check heartbeat bars, live search/status filter, native SVG latency chart, and auto-refresh.
 
 ## Project Structure
 
@@ -35,15 +35,22 @@ Website-Uptime-and-Performance-Monitor/
     └── settings.json       # Workspace Python interpreter & test settings
 ```
 
-## Quick Start in VS Code
+## Live Demo
 
-1. Open the folder `Website-Uptime-and-Performance-Monitor` in **VS Code**.
-2. Open a terminal in VS Code (`Ctrl + ~`) and run the app using the existing `venv`:
+Access PulseWatch here: https://website-uptime-and-performance-monitor-2.onrender.com/
+
+## Quick Start in VS Code (Local Setup)
+
+1. Open the folder `Website-Uptime-and-Performance-Monitor` in VS Code.
+2. Open a terminal in VS Code (`Ctrl + ~`) and run the app using the existing virtual environment:
+
    ```powershell
    .\venv\Scripts\python.exe app.py
    ```
-   *(Or press **F5** using the included `.vscode/launch.json` configuration.)*
-3. Open your browser to **http://127.0.0.1:5000**.
+
+   *(Or press F5 using the included `.vscode/launch.json` configuration.)*
+
+3. Open your browser and visit http://127.0.0.1:5000
 
 ## Running Tests
 
