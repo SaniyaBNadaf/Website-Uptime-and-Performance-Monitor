@@ -145,6 +145,24 @@
       </div>
     </section>
 
+    <!-- Global Status Distribution & Latency Histogram -->
+    <section id="overviewChartsRow" class="charts-two-col hidden" aria-label="Fleet analytics charts">
+      <div class="chart-box">
+        <div class="chart-header">
+          <span>Status Distribution (Recent Probes)</span>
+          <span id="globalStatusLegend" style="font-size:0.78rem;color:var(--text-muted);"></span>
+        </div>
+        <svg id="globalStatusSvg" class="sub-chart-svg" viewBox="0 0 440 210"></svg>
+      </div>
+      <div class="chart-box">
+        <div class="chart-header">
+          <span>Latency Histogram (ms)</span>
+          <span id="globalHistLegend" style="font-size:0.78rem;color:var(--text-muted);"></span>
+        </div>
+        <svg id="globalHistSvg" class="sub-chart-svg" viewBox="0 0 520 210"></svg>
+      </div>
+    </section>
+
     <!-- Selected Monitor Detail Panel -->
     <section id="detailPanel" class="detail-panel hidden">
       <div class="detail-header">
@@ -174,6 +192,23 @@
           <span id="chartLegend" style="font-size:0.78rem;color:var(--text-muted);"></span>
         </div>
         <svg id="latencyChartSvg" viewBox="0 0 800 220" preserveAspectRatio="none"></svg>
+      </div>
+
+      <div class="charts-two-col">
+        <div class="chart-box">
+          <div class="chart-header">
+            <span>Status Distribution</span>
+            <span id="detailStatusLegend" style="font-size:0.78rem;color:var(--text-muted);"></span>
+          </div>
+          <svg id="detailStatusSvg" class="sub-chart-svg" viewBox="0 0 440 210"></svg>
+        </div>
+        <div class="chart-box">
+          <div class="chart-header">
+            <span>Latency Histogram</span>
+            <span id="detailHistLegend" style="font-size:0.78rem;color:var(--text-muted);"></span>
+          </div>
+          <svg id="detailHistSvg" class="sub-chart-svg" viewBox="0 0 520 210"></svg>
+        </div>
       </div>
 
       <h3 style="margin:0 0 10px;font-size:0.95rem;">Recent Probe Logs</h3>

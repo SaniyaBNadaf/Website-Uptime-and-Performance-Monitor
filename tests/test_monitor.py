@@ -65,6 +65,10 @@ class MonitorAppTestCase(unittest.TestCase):
         page = self.client.get("/")
         self.assertEqual(page.status_code, 200)
         self.assertIn(b"PulseWatch", page.data)
+        self.assertIn(b"globalStatusSvg", page.data)
+        self.assertIn(b"globalHistSvg", page.data)
+        self.assertIn(b"detailStatusSvg", page.data)
+        self.assertIn(b"detailHistSvg", page.data)
 
     def test_validation_rejects_bad_monitor_payload(self):
         res = self.client.post(

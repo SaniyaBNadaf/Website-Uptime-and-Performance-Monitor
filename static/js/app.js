@@ -38,6 +38,15 @@
     detailCloseBtn: document.getElementById("detailCloseBtn"),
     latencyChartSvg: document.getElementById("latencyChartSvg"),
     chartLegend: document.getElementById("chartLegend"),
+    overviewChartsRow: document.getElementById("overviewChartsRow"),
+    globalStatusSvg: document.getElementById("globalStatusSvg"),
+    globalStatusLegend: document.getElementById("globalStatusLegend"),
+    globalHistSvg: document.getElementById("globalHistSvg"),
+    globalHistLegend: document.getElementById("globalHistLegend"),
+    detailStatusSvg: document.getElementById("detailStatusSvg"),
+    detailStatusLegend: document.getElementById("detailStatusLegend"),
+    detailHistSvg: document.getElementById("detailHistSvg"),
+    detailHistLegend: document.getElementById("detailHistLegend"),
     monitorModal: document.getElementById("monitorModal"),
     modalTitle: document.getElementById("modalTitle"),
     monitorForm: document.getElementById("monitorForm"),
@@ -128,6 +137,7 @@
       els.kpiChecks24h.textContent = `${o.total_checks_24h} checks in 24h`;
 
       renderMonitors();
+      renderOverviewCharts();
       if (state.selectedMonitorId) {
         loadMonitorDetail(state.selectedMonitorId, false);
       }
@@ -321,6 +331,8 @@
         .join("");
 
       renderSvgLatencyChart(checks, m.degraded_threshold_ms);
+      renderSvgStatusDonut(els.detailStatusSvg, els.detailStatusLegend, checks);
+      renderSvgLatencyHistogram(els.detailHistSvg, els.detailHistLegend, checks);
 
       if (!checks.length) {
         els.detailChecksBody.innerHTML =
@@ -439,6 +451,172 @@
     `;
 
     els.chartLegend.textContent = `${ordered.length} samples · Peak ${Math.round(Math.max(...values))} ms`;
+  }
+
+  function renderOverviewCharts() {
+    const allChecks = [];
+    state.monitors.forEach((m) => {
+      (m.recent_bars || []).forEach((b) => allChecks.push(b));
+    });
+    if (!allChecks.length) {
+      els.overviewChartsRow.classList.add("hidden");
+      return;
+    }
+    els.overviewChartsRow.classList.remove("hidden");
+    renderSvgStatusDonut(els.globalStatusSvg, els.globalStatusLegend, allChecks);
+    renderSvgLatencyHistogram(els.globalHistSvg, els.globalHistLegend, allChecks);
+  }
+
+  function renderSvgStatusDonut(svg, legendEl, checks) {
+    if (!svg) return;
+    if (!checks || !checks.length) {
+      svg.innerHTML =
+        '<text x="220" y="105" text-anchor="middle" fill="#94a3b8" font-size="13">No check samples yet</text>';
+      if (legendEl) legendEl.textContent = "";
+      return;
+    }
+
+    const counts = { up: 0, degraded: 0, down: 0 };
+    checks.forEach((c) => {
+      if (counts[c.status] !== undefined) counts[c.status] += 1;
+    });
+    const total = counts.up + counts.degraded + counts.down;
+    if (!total) {
+      svg.innerHTML =
+        '<text x="220" y="105" text-anchor="middle" fill="#94a3b8" font-size="13">No check samples yet</text>';
+      return;
+    }
+
+    const cx = 112;
+    const cy = 105;
+    const r = 62;
+    const circ = 2 * Math.PI * r;
+    const segments = [
+      { key: "up", label: "Up", count: counts.up, color: "#10b981" },
+      { key: "degraded", label: "Degraded", count: counts.degraded, color: "#f59e0b" },
+      { key: "down", label: "Down", count: counts.down, color: "#ef4444" },
+    ];
+
+    let offset = 0;
+    const arcsHtml = segments
+      .filter((s) => s.count > 0)
+      .map((s) => {
+        const len = (s.count / total) * circ;
+        const pct = ((s.count / total) * 100).toFixed(1);
+        const arc = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${s.color}" stroke-width="24"
+          stroke-dasharray="${len.toFixed(2)} ${(circ - len).toFixed(2)}"
+          stroke-dashoffset="${(-offset).toFixed(2)}"
+          transform="rotate(-90 ${cx} ${cy})">
+          <title>${s.label}: ${s.count} (${pct}%)</title>
+        </circle>`;
+        offset += len;
+        return arc;
+      })
+      .join("");
+
+    const availPct = (((counts.up + counts.degraded) / total) * 100).toFixed(1);
+    const legendHtml = segments
+      .map((s, idx) => {
+        const y = 66 + idx * 38;
+        const pct = ((s.count / total) * 100).toFixed(1);
+        return `
+          <rect x="225" y="${y - 10}" width="12" height="12" rx="3" fill="${s.color}" />
+          <text x="245" y="${y}" fill="currentColor" font-size="13" font-weight="600">${s.label}</text>
+          <text x="415" y="${y}" text-anchor="end" fill="#94a3b8" font-size="12.5">${s.count} (${pct}%)</text>
+        `;
+      })
+      .join("");
+
+    svg.innerHTML = `
+      <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="rgba(148,163,184,0.18)" stroke-width="24" />
+      ${arcsHtml}
+      <text x="${cx}" y="${cy - 2}" text-anchor="middle" fill="currentColor" font-size="19" font-weight="700">${availPct}%</text>
+      <text x="${cx}" y="${cy + 16}" text-anchor="middle" fill="#94a3b8" font-size="11">${total} checks</text>
+      ${legendHtml}
+    `;
+    if (legendEl) legendEl.textContent = `${total} total checks`;
+  }
+
+  function renderSvgLatencyHistogram(svg, legendEl, checks) {
+    if (!svg) return;
+    const vals = (checks || [])
+      .map((c) => Number(c.response_time_ms))
+      .filter((v) => Number.isFinite(v) && v >= 0);
+
+    if (!vals.length) {
+      svg.innerHTML =
+        '<text x="260" y="105" text-anchor="middle" fill="#94a3b8" font-size="13">No latency samples yet</text>';
+      if (legendEl) legendEl.textContent = "";
+      return;
+    }
+
+    const minV = Math.min(...vals);
+    const maxV = Math.max(...vals);
+    const span = Math.max(10, maxV - minV);
+    const low = Math.max(0, Math.floor(minV));
+    const high = Math.ceil(minV === maxV ? minV + span : maxV);
+    const binCount = Math.min(10, Math.max(5, Math.ceil(Math.sqrt(vals.length))));
+    const binWidth = Math.max(1, (high - low) / binCount);
+
+    const bins = Array.from({ length: binCount }, (_, i) => ({
+      start: low + i * binWidth,
+      end: low + (i + 1) * binWidth,
+      count: 0,
+    }));
+
+    vals.forEach((v) => {
+      let idx = Math.floor((v - low) / binWidth);
+      if (idx >= binCount) idx = binCount - 1;
+      if (idx < 0) idx = 0;
+      bins[idx].count += 1;
+    });
+
+    const maxCount = Math.max(...bins.map((b) => b.count), 1);
+    const w = 520;
+    const h = 210;
+    const padL = 38;
+    const padR = 14;
+    const padT = 22;
+    const padB = 34;
+    const plotW = w - padL - padR;
+    const plotH = h - padT - padB;
+    const slotW = plotW / binCount;
+    const barW = Math.max(8, slotW - 8);
+
+    const gridHtml = [0, 0.5, 1]
+      .map((ratio) => {
+        const y = padT + plotH - ratio * plotH;
+        const label = Math.round(ratio * maxCount);
+        return `
+          <line x1="${padL}" y1="${y}" x2="${w - padR}" y2="${y}" stroke="rgba(148,163,184,0.16)" stroke-width="1" />
+          <text x="${padL - 6}" y="${y + 4}" text-anchor="end" fill="#94a3b8" font-size="10">${label}</text>
+        `;
+      })
+      .join("");
+
+    const barsHtml = bins
+      .map((b, i) => {
+        const barH = (b.count / maxCount) * plotH;
+        const x = padL + i * slotW + (slotW - barW) / 2;
+        const y = padT + plotH - barH;
+        const rangeLabel = `${Math.round(b.start)}–${Math.round(b.end)} ms`;
+        const showTick = binCount <= 7 || i % 2 === 0 || i === binCount - 1;
+        return `
+          <rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${Math.max(1, barH).toFixed(1)}" rx="3" fill="#38bdf8" opacity="0.88">
+            <title>${rangeLabel}: ${b.count} check(s)</title>
+          </rect>
+          ${b.count > 0 ? `<text x="${(x + barW / 2).toFixed(1)}" y="${Math.max(12, y - 4).toFixed(1)}" text-anchor="middle" fill="#94a3b8" font-size="10">${b.count}</text>` : ""}
+          ${showTick ? `<text x="${(x + barW / 2).toFixed(1)}" y="${h - 10}" text-anchor="middle" fill="#94a3b8" font-size="9.5">${Math.round(b.start)}</text>` : ""}
+        `;
+      })
+      .join("");
+
+    svg.innerHTML = `
+      ${gridHtml}
+      ${barsHtml}
+      <text x="${w - padR}" y="${h - 10}" text-anchor="end" fill="#94a3b8" font-size="9.5">ms</text>
+    `;
+    if (legendEl) legendEl.textContent = `${Math.round(minV)}–${Math.round(maxV)} ms (${vals.length} samples)`;
   }
 
   function openModal(monitor = null) {

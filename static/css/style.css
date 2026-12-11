@@ -443,6 +443,24 @@ tr.monitor-row:hover {
   display: block;
 }
 
+.charts-two-col {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 16px;
+  margin-top: 18px;
+  margin-bottom: 18px;
+}
+
+.charts-two-col .chart-box {
+  margin-bottom: 0;
+}
+
+.sub-chart-svg {
+  width: 100%;
+  height: 210px;
+  display: block;
+}
+
 /* Modal */
 .modal-backdrop {
   position: fixed;
